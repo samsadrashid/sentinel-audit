@@ -616,4 +616,20 @@ with the locked hash.
 - **Other gates:** licence audit `--strict`, D10/D11 `--check`, the docs checker, ruff, format and mypy
   `--strict` are all clean.
 
+**Share-free machine rebuilt (owner approved, 2026-12-02):**
+- **Machine:** `podman machine rm` of the broken record, then
+  `podman machine init sentinel-b2 --volume "" --cpus 5 --memory 4096 --disk-size 60`, the same resources
+  as before. Podman downloaded `quay.io/podman/machine-os:6.1`, because its image cache had been cleared
+  too. The machine has no mounts, and no host-share filesystem is mounted in it.
+- **Images:** the eight pinned images were re-pulled into the machine. Six scanners and the probe were
+  pulled by pinned digest; MobSF was pulled by its `v4.6.4` tag and accepted only because its image ID
+  equals the pin `fb61635d…`. The Checkov image's ID equals the b2 pin `45b07200…`. The stored-layer
+  integrity test passes for every pinned image.
+- **Full suite:** 1877 passed, 0 skipped, 1 failed. The failure was
+  `test_se_helper.py::test_real_helper_create_returns_documented_format`: "Secure Enclave unavailable on
+  this host", with `CGSSessionScreenIsLocked = true` at the time, so it was environmental and not counted.
+  After the owner unlocked the Mac, `test_se_helper.py` and `test_secure_enclave.py` ran again: 86 passed,
+  0 skipped. With the remaining 1877 that makes all 1878 tests passed, none skipped, across the two runs.
+- **Disk:** `fstrim` on the machine's `/var` restored host free space from 12 GB to 19 GB.
+
 **Verdict unchanged: NOT RELEASE READY.**
