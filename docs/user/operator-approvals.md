@@ -46,8 +46,9 @@ recovery key `suspect`; a suspect key is refused until it is resolved on the sig
 A release is signed on the signing device like any other approval, as the one-time action
 `release.publish` (1-hour signing window, operator keys only; a recovery key never signs a release).
 
-1. Build the release: `uv run python scripts/m10/release_check.py OUT` (it writes `OUT/dist/` with the
-   wheel, sdist, SBOM and `SHA256SUMS`).
+1. Build the release: `uv run python scripts/m10/release_check.py OUT --osv-db DIR --osv-manifest SHA256`
+   (the pinned OSV snapshot: any locked dependency with a known advisory refuses the release). It writes
+   `OUT/dist/` with the wheel, sdist, SBOM and `SHA256SUMS`.
 2. Prepare the payload from those files:
    `sentinel approval prepare release-publish --key-id ID --lifetime 3600 --rationale "release X.Y.Z"
    --dist OUT/dist --commit <40-hex commit> --output release.json`. The subject, the `SHA256SUMS`

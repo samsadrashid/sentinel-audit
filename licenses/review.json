@@ -139,8 +139,8 @@
     "cryptography": {
       "attribution": "Sentinel does not redistribute cryptography; it is installed from PyPI. A redistributor of cryptography's binary wheel must keep cryptography's LICENSE, LICENSE.APACHE and LICENSE.BSD and OpenSSL's Apache-2.0 license (Apache-2.0 section 4); Rust crate licenses (MIT/Apache-2.0/BSD-3-Clause) also require their notices when redistributed in binary form.",
       "embedded": [
-        "OpenSSL 3.5.6, statically linked: Apache-2.0 (upstream LICENSE.txt, sha256 7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a)",
-        "Rust crates per sdist Cargo.lock (36 registry crates, crates.io-declared licenses: MIT, Apache-2.0, BSD-3-Clause, MIT OR Apache-2.0, Apache-2.0 WITH LLVM-exception, (MIT OR Apache-2.0) AND Unicode-3.0)"
+        "OpenSSL 4.1.1, statically linked: Apache-2.0 (upstream LICENSE.txt, sha256 7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a)",
+        "Rust crates per sdist Cargo.lock (33 registry crates, crates.io-declared licenses: MIT OR Apache-2.0, MIT, Apache-2.0, BSD-3-Clause, Apache-2.0 WITH LLVM-exception, (MIT OR Apache-2.0) AND Unicode-3.0, Apache-2.0 OR GPL-2.0-only (self_cell, used under Apache-2.0))"
       ],
       "license": "Apache-2.0 OR BSD-3-Clause",
       "license_files": {
@@ -148,19 +148,19 @@
         "LICENSE.APACHE": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe",
         "LICENSE.BSD": "602c4c7482de6479dd2e9793cda275e5e63d773dacd1eca689232ab7008fb4fb"
       },
-      "notes": "Evidence (session 13): wheel METADATA License-Expression 'Apache-2.0 OR BSD-3-Clause' and its three license files (RECORD-verified); sdist cryptography-46.0.7.tar.gz downloaded from PyPI, sha256 matches uv.lock, same expression and files. Embedded: OpenSSL is statically linked (otool -L shows no libssl/libcrypto dependency; the binary reports 'OpenSSL 3.5.6 7 Apr 2026'); OpenSSL 3.5.6 LICENSE.txt fetched from the upstream openssl-3.5.6 tag is Apache-2.0 and is reproduced in THIRD_PARTY_NOTICES; upstream has no NOTICE file at that tag (HTTP 404), nor does cryptography 46.0.7. Rust crates: the 36 registry crates in the sdist's Cargo.lock were checked against crates.io (all checksums match); declared licenses are all permissive: MIT, Apache-2.0, BSD-3-Clause, MIT OR Apache-2.0, 'Apache-2.0 WITH LLVM-exception' (target-lexicon, build-time only) and '(MIT OR Apache-2.0) AND Unicode-3.0' (unicode-ident, used by proc macros at build time). Crate license texts were not individually copied; crates.io metadata is the declared license, not verified text.",
+      "notes": "Evidence (2026-12-02, upgrade from 46.0.7 for GHSA-537c-gmf6-5ccf, GHSA-g6cj-pr64-35w5, GHSA-jwv3-5hgf-82ww, GHSA-m2h6-j472-rp4c): wheel METADATA License-Expression 'Apache-2.0 OR BSD-3-Clause' and its three license files, hashes unchanged from 46.0.7 (RECORD-verified). sdist cryptography-51.0.0.tar.gz downloaded from PyPI; sha256 matches uv.lock. Embedded: OpenSSL is statically linked (otool -L shows no libssl/libcrypto dependency; the binary reports 'OpenSSL 4.1.1 1 Dec 2026'); OpenSSL 4.1.1 LICENSE.txt fetched from the upstream openssl-4.1.1 tag is Apache-2.0 and byte-identical to the 3.5.6 text previously reviewed (same sha256); upstream has no NOTICE file at that tag (HTTP 404). Rust crates: the 33 registry crates in the sdist's Cargo.lock were checked against crates.io (all checksums match); declared licenses are all permissive or offer a permissive option: self_cell is 'Apache-2.0 OR GPL-2.0-only' and is used under Apache-2.0; target-lexicon ('Apache-2.0 WITH LLVM-exception') and unicode-ident ('(MIT OR Apache-2.0) AND Unicode-3.0') are build-time only. Crate license texts were not individually copied; crates.io metadata is the declared license, not verified text.",
       "reviewed_license": "Apache-2.0 OR BSD-3-Clause",
       "scope": "runtime",
       "status": "approved",
       "upstream_texts": [
         {
-          "component": "OpenSSL 3.5.6 (statically linked in cryptography wheels)",
-          "file": "licenses/texts/openssl-3.5.6-LICENSE.txt",
+          "component": "OpenSSL 4.1.1 (statically linked in cryptography wheels)",
+          "file": "licenses/texts/openssl-4.1.1-LICENSE.txt",
           "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
-          "source_url": "https://raw.githubusercontent.com/openssl/openssl/openssl-3.5.6/LICENSE.txt"
+          "source_url": "https://raw.githubusercontent.com/openssl/openssl/openssl-4.1.1/LICENSE.txt"
         }
       ],
-      "version": "46.0.7"
+      "version": "51.0.0"
     },
     "iniconfig": {
       "attribution": "Not distributed (development tool).",
@@ -281,14 +281,13 @@
       "attribution": "Not distributed (development tool).",
       "license": "MIT",
       "license_files": {
-        "AUTHORS": "c2017d6288262cf9c39aecc8e51df3422a9f2bbca1e4b55d28491022070c7577",
         "LICENSE": "ca836a5f9ecca3b2f350230faa20a48fb8b145653b5568d784862df864706b9b"
       },
       "notes": "License from package metadata (License field (single identifier)); license file present and its hash matches the package RECORD. License text was not independently classified.",
       "reviewed_license": "MIT",
       "scope": "dev",
       "status": "approved",
-      "version": "8.4.2"
+      "version": "9.2.0"
     },
     "ruff": {
       "attribution": "Not distributed.",
@@ -319,7 +318,7 @@
     {
       "component": "cryptography: statically linked OpenSSL",
       "id": "LR-1",
-      "not_verified": "cryptography's wheel build process and that the embedded OpenSSL is unmodified upstream 3.5.6",
+      "not_verified": "cryptography's wheel build process and that the embedded OpenSSL is unmodified upstream 4.1.1",
       "status": "accepted"
     },
     {

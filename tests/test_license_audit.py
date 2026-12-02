@@ -489,11 +489,11 @@ def test_repository_outputs_are_current() -> None:
     audit = la.run_audit(REPO, la.default_site())
     assert la.check(REPO, audit, strict=False) == []
     notices = (REPO / la.NOTICES_PATH).read_text()
-    for name in ("cryptography 46.0.7", "cffi 2.1.1", "pycparser 3.12"):
+    for name in ("cryptography 51.0.0", "cffi 2.1.1", "pycparser 3.12"):
         assert name in notices
     assert "Copyright (c) 2008-2027, Eli Bendersky" in notices
     assert "Copyright (c) 2024, Rose Davidson" in notices  # cffi's embedded MIT notice
-    assert "OpenSSL 3.5.6 (statically linked" in notices and "Apache License" in notices
+    assert "OpenSSL 4.1.1 (statically linked" in notices and "Apache License" in notices
     assert audit.inventory["counts"] == {"runtime": 3, "build": 6, "dev": 12}
 
 

@@ -31,7 +31,10 @@ open. This runbook lists each remaining step, who does it, and what proves it's 
 ## C. Release (after A and B)
 
 1. On the DM, with the Mac unlocked: `uv run pytest -q` (full suite, exit 0), then
-   `uv run python scripts/m10/release_check.py <out>` (exit 0) and `shasum -a 256 -c SHA256SUMS`.
+   `uv run python scripts/m10/release_check.py <out> --osv-db <snapshot> --osv-manifest <sha256>` (exit 0;
+   step 0 refuses any locked dependency with a known advisory in the pinned OSV snapshot; take both values
+   from `osv_database` in the approved pins, and refresh the snapshot first if it is old) and
+   `shasum -a 256 -c SHA256SUMS`. Also check the repository's Dependabot alerts are empty.
 2. Sign the release on the SD (D-74, `docs/user/operator-approvals.md` "Signing a release"):
    `approval prepare release-publish --dist <out>/dist --commit <sha>`, `approval request`; on the SD,
    compare every displayed hash with the remote CI build of the same commit, then approve; back on the DM,

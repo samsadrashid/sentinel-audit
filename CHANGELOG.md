@@ -29,6 +29,14 @@ Nothing is published. It is not production-ready: production signing is disabled
   `SHA256SUMS` bytes and the artifact list (operator keys only, 1-hour window). New `approval prepare
   release-publish`, `release attach` and `release verify`. Tested in software only; no release is signed
   before the ceremony.
+- **Dependency vulnerability gate:** `release_check.py` step 0 checks every locked package (runtime, dev and
+  build) against the pinned OSV snapshot and refuses the release on any known advisory. Skipping it needs
+  `--no-dependency-audit` and is reported as `not_run`.
+
+### Security
+- **`cryptography` 46.0.7 → 51.0.0** (bundled OpenSSL 3.5.6 → 4.1.1): fixes GHSA-537c-gmf6-5ccf, GHSA-g6cj-pr64-35w5,
+  GHSA-jwv3-5hgf-82ww and GHSA-m2h6-j472-rp4c. None was reachable from Sentinel's code (it uses only signing
+  and hashing, never X.509, PKCS#7 or TLS). **`pytest` 8.4.2 → 9.2.0** (dev only): fixes GHSA-6w46-j5rx-g56g.
 
 ### Fixed
 - **The sdist shipped SwiftPM build caches:** `native/macos/sentinel-signer/.build/` (2,992 files, 95 MB,

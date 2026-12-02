@@ -68,11 +68,11 @@ None of these can be acknowledged in `accepted_issues`.
 
 | Scope | Count | Packages |
 |---|---|---|
-| Runtime | 3 | cryptography 46.0.7, cffi 2.1.1, pycparser 3.12 |
+| Runtime | 3 | cryptography 51.0.0, cffi 2.1.1, pycparser 3.12 |
 | Build (hash-pinned) | 6 | hatchling 1.33.0, packaging 26.3, pathspec 1.1.1, pluggy 1.7.0, tomlkit 0.15.2, trove-classifiers 2026.9.21.13 |
 | Dev and test | 12 | pytest, iniconfig, packaging, pluggy, pygments, colorama (Windows only), mypy, mypy-extensions, librt, pathspec, typing-extensions, ruff |
 | Native helper | 3 | Apple frameworks, the Swift runtime (OS-provided), the Xcode command-line tools |
-| Embedded in cryptography | OpenSSL 3.5.6 plus 36 Rust crates | see the cryptography entry |
+| Embedded in cryptography | OpenSSL 4.1.1 plus 33 Rust crates (cryptography 51.0.0, since 2026-12-02) | see the cryptography entry |
 
 **Pinning:** the build backend was pinned to the version uv had been resolving (hatchling 1.33.0 and its dependencies). No version was upgraded. `uv.lock` gained only a `[manifest] build-constraints` block; no package versions changed.
 
@@ -86,8 +86,8 @@ None of these can be acknowledged in `accepted_issues`.
 
 | Component | License | Evidence | Decision | Remaining uncertainty |
 |---|---|---|---|---|
-| cryptography 46.0.7 | Apache-2.0 OR BSD-3-Clause | Wheel metadata and 3 `RECORD`-verified files. PyPI sdist (sha256 matches `uv.lock`) has the same expression and files | Approved | — |
-| ↳ OpenSSL 3.5.6 (static) | Apache-2.0 | `otool -L` shows no libssl or libcrypto, so it is statically linked. The binary reports "OpenSSL 3.5.6 7 Apr 2026". Upstream `LICENSE.txt` at tag `openssl-3.5.6` (sha256 `7d5450cb…`) is stored in `licenses/texts/` and reproduced in the notices. No NOTICE file upstream (HTTP 404) | Approved | Assumes the PyPI wheel was built from unmodified upstream OpenSSL (cryptography's build process was not audited) |
+| cryptography 51.0.0 | Apache-2.0 OR BSD-3-Clause | Wheel metadata and 3 `RECORD`-verified files. PyPI sdist (sha256 matches `uv.lock`) has the same expression and files | Approved | — |
+| ↳ OpenSSL 4.1.1 (static) | Apache-2.0 | `otool -L` shows no libssl or libcrypto, so it is statically linked. The binary reports "OpenSSL 4.1.1 1 Dec 2026". Upstream `LICENSE.txt` at tag `openssl-4.1.1` (sha256 `7d5450cb…`) is stored in `licenses/texts/` and reproduced in the notices. No NOTICE file upstream (HTTP 404) | Approved | Assumes the PyPI wheel was built from unmodified upstream OpenSSL (cryptography's build process was not audited) |
 | ↳ Rust crates (36) | MIT, Apache-2.0, BSD-3-Clause, MIT OR Apache-2.0, Apache-2.0 WITH LLVM-exception, (MIT OR Apache-2.0) AND Unicode-3.0 | sdist `Cargo.lock`, checked against crates.io (all checksums match) | Approved | These are crates.io-declared licenses; the crate license texts were not individually verified. Only crates linked into the binary matter for redistribution |
 | cffi 2.1.1 | MIT-0, plus MIT for `cffi/_cffi_gen_src.py` | Wheel metadata and LICENSE. A per-file scan of the wheel found one MIT file (Copyright (c) 2024 Rose Davidson); its notice is hash-verified against `RECORD` and reproduced. The sdist vendors libffi 3.4.2 (MIT-style) for Windows; on macOS, `otool -L` shows the system `/usr/lib/libffi.dylib` | Approved | Windows wheels may embed libffi; not verified (not a supported Sentinel host) |
 | pycparser 3.12 | BSD-3-Clause | Metadata and LICENSE (Eli Bendersky) | Approved | — |

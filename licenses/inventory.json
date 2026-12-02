@@ -4,7 +4,7 @@
     "dev": 12,
     "runtime": 3
   },
-  "lockfile_sha256": "c00af34e133a9b15daa9175f840fff21007737371a4b74b7454642681553bf1a",
+  "lockfile_sha256": "4a34bc9684d3022eab7cbcae9be22a0b30ae7abf9f56e4bcf5dd6f98b1048b4a",
   "native": [
     {
       "distribution": "Not redistributed: frameworks are part of macOS and are resolved at load time",
@@ -114,11 +114,11 @@
       "name": "cryptography",
       "project_url": "https://github.com/pyca/cryptography",
       "scope": "runtime",
-      "sdist_sha256": "e4cfd68c5f3e0bfdad0d38e023239b96a2fe84146481852dffbcca442c245aa5",
+      "sdist_sha256": "e0de4d4939458eb3e8efac86b398959959930babc6931572792f9ba8e5c5d47d",
       "source": {
         "registry": "https://pypi.org/simple"
       },
-      "version": "46.0.7"
+      "version": "51.0.0"
     },
     {
       "classifiers": [],
@@ -356,7 +356,7 @@
         }
       },
       "markers": [
-        "implementation_name != 'PyPy'"
+        "(python_full_version < '3.15' and implementation_name != 'PyPy') or (implementation_name != 'PyPy' and platform_python_implementation != 'PyPy')"
       ],
       "name": "pycparser",
       "project_url": "https://github.com/eliben/pycparser",
@@ -401,23 +401,16 @@
       "version": "2.21.0"
     },
     {
-      "classifiers": [
-        "License :: OSI Approved :: MIT License"
-      ],
+      "classifiers": [],
       "dependency_path": [
         "sentinel-audit",
         "pytest"
       ],
       "installed": true,
       "license": "MIT",
-      "license_basis": "License field (single identifier)",
-      "license_field": "MIT",
+      "license_basis": "License-Expression",
+      "license_field": null,
       "license_files": {
-        "AUTHORS": {
-          "present": true,
-          "record_match": true,
-          "sha256": "c2017d6288262cf9c39aecc8e51df3422a9f2bbca1e4b55d28491022070c7577"
-        },
         "LICENSE": {
           "present": true,
           "record_match": true,
@@ -428,11 +421,11 @@
       "name": "pytest",
       "project_url": "https://docs.pytest.org/en/latest/",
       "scope": "dev",
-      "sdist_sha256": "86c0d0b93306b961d58d62a4db4879f27fe25513d4b969df351abdddb3c30e01",
+      "sdist_sha256": "97c4f3b1f3c7414aa36465e09b8220f1d03627993bd51b1282e193753c80557b",
       "source": {
         "registry": "https://pypi.org/simple"
       },
-      "version": "8.4.2"
+      "version": "9.2.0"
     },
     {
       "classifiers": [],

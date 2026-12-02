@@ -86,7 +86,12 @@ def test_sbom_for_a_different_wheel_is_rejected(wheel, tmp_path):
 
 def test_release_check_end_to_end(tmp_path):
     r = subprocess.run(
-        [sys.executable, str(ROOT / "scripts/m10/release_check.py"), str(tmp_path / "rc")],
+        [
+            sys.executable,
+            str(ROOT / "scripts/m10/release_check.py"),
+            str(tmp_path / "rc"),
+            "--no-dependency-audit",
+        ],
         capture_output=True,
         text=True,
         timeout=900,
@@ -96,6 +101,7 @@ def test_release_check_end_to_end(tmp_path):
     assert rep["reproducible"] is True and rep["signed"] is False
     assert rep["self_check"]["status"] == "verified"
     assert rep["artifact_contents"] == "clean"
+    assert rep["dependency_audit"] == {"status": "not_run", "reason": "--no-dependency-audit"}
     files = sorted(p.name for p in (tmp_path / "rc" / "dist").iterdir())
     assert (
         "SHA256SUMS" in files and "sentinel-sbom.cdx.json" in files and any(f.endswith(".whl") for f in files)
@@ -109,7 +115,8 @@ def test_release_check_end_to_end(tmp_path):
 def test_release_check_refuses_a_non_empty_output_dir(tmp_path):
     (tmp_path / "x").write_text("x")
     r = subprocess.run(
-        [sys.executable, str(ROOT / "scripts/m10/release_check.py"), str(tmp_path)], capture_output=True
+        [sys.executable, str(ROOT / "scripts/m10/release_check.py"), str(tmp_path), "--no-dependency-audit"],
+        capture_output=True,
     )
     assert r.returncode == 4
 
@@ -120,7 +127,12 @@ def test_release_check_ignores_an_inherited_pythonpath(tmp_path):
 
     env = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
     r = subprocess.run(
-        [sys.executable, str(ROOT / "scripts/m10/release_check.py"), str(tmp_path / "rc")],
+        [
+            sys.executable,
+            str(ROOT / "scripts/m10/release_check.py"),
+            str(tmp_path / "rc"),
+            "--no-dependency-audit",
+        ],
         capture_output=True,
         text=True,
         timeout=900,

@@ -565,3 +565,55 @@ match again. Their runtime values are unchanged.
 
 **Verdict unchanged: NOT RELEASE READY.** The source is public. No release is signed until the
 signing-device hardware tests, the ceremony and the activation decision.
+
+## 16. Dependency vulnerabilities fixed and gated (2026-12-02)
+
+**Found** (owner asked "there's no security issue right??"): checked against the pinned OSV snapshot
+(2026-11-09), the locked `cryptography` 46.0.7 had GHSA-537c-gmf6-5ccf (HIGH, bundled OpenSSL; fixed in
+48.0.1), GHSA-g6cj-pr64-35w5 (HIGH, PKCS#7 decryption; fixed in 50.0.0), GHSA-jwv3-5hgf-82ww (HIGH, X.509
+path building; fixed in 49.0.0) and GHSA-m2h6-j472-rp4c (MODERATE, X.509 name constraints; fixed in
+49.0.0). `pytest` 8.4.2 (dev only) had GHSA-6w46-j5rx-g56g.
+
+**Exposure:**
+- Sentinel imports from `cryptography` only EC, Ed25519, hashes and key serialization, in one module.
+  It never uses X.509, PKCS#7 or TLS.
+- The OpenSSL advisory of 2026-06-09 (18 CVEs) names no ECDSA, Ed25519, SHA-256 or EC key-parsing issue.
+  The nearest, CVE-2026-34180, needs a DER element over 2 GB, while Sentinel caps signatures at 128 bytes
+  and inputs at 1 MiB.
+- No path was reachable, but nothing had checked: neither CI nor the release check scanned Sentinel's own
+  dependencies.
+
+**Fixed:**
+- **Upgrades:** `cryptography>=51,<52` (51.0.0, bundling OpenSSL 4.1.1) and `pytest>=9.0.3,<10` (9.2.0).
+  No other locked package changed. Every locked package was checked: 0 of 18 affected, in both the pinned
+  snapshot and OSV's live API on 2026-12-02.
+- **Licence review updated:**
+  - the wheel's licence and its three files are unchanged;
+  - the sdist hash matches `uv.lock`;
+  - OpenSSL 4.1.1's `LICENSE.txt` is byte-identical to the 3.5.6 text, with no NOTICE file;
+  - all 33 Rust crates match crates.io checksums and declare permissive licences. The new `self_cell` is
+    "Apache-2.0 OR GPL-2.0-only" and is used under Apache-2.0;
+  - `pytest` no longer ships an AUTHORS file;
+  - strict audit: 0 issues.
+- **New gate:** `release_check.py` step 0 (`scripts/m10/dep_audit.py`) checks every locked package
+  (runtime, dev and build) against the pinned snapshot, whose manifest and PyPI archive are hash-verified,
+  and refuses on any advisory or untrusted snapshot. Skipping it needs `--no-dependency-audit` and is
+  reported as `not_run`.
+  - **Tests:** 21 synthetic-snapshot tests, plus three hand mutations of the gate, all caught.
+  - **The old lock:** run through the gate, it is refused with exactly the nine advisories above.
+
+**Environment incident:** something outside this session deleted the share-free Podman machine's disk and
+SSH key, and pruned uv's cache (33 GB down to 4.1 GB), on 2026-12-02. The machine can't start, so the
+real-scanner, Podman and MobSF tests skip on the DM until it is rebuilt; those skips are not passes. The
+release check's offline install needed the `cffi` wheel back in uv's cache, which was refilled from PyPI
+with the locked hash.
+
+**Executed on the DM:**
+- **Full suite:** 1847 passed, 0 failed, 31 skipped. All 31 skips need the share-free machine, so they
+  aren't passes.
+- **`release_check.py` with the gate:** exit 0, `dependency_audit: clean` (18 packages), artifacts clean,
+  installed-wheel `self-check` verified. The SBOM lists `cryptography` 51.0.0.
+- **Other gates:** licence audit `--strict`, D10/D11 `--check`, the docs checker, ruff, format and mypy
+  `--strict` are all clean.
+
+**Verdict unchanged: NOT RELEASE READY.**

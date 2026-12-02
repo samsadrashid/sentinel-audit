@@ -2,6 +2,9 @@
 
 Steps, each fail-closed:
 
+0. **Dependency vulnerabilities** (`dep_audit.py`): every locked package against the pinned OSV snapshot.
+   Any affected package refuses the release. Skipping it needs `--no-dependency-audit`, and the report
+   then says `not_run` (never a pass); a release uses `--osv-db` and `--osv-manifest`.
 1. **Version consistency:** `pyproject.toml`, `sentinel.__version__` and the built wheel and sdist
    metadata must match.
 2. **Reproducible build:** wheel and sdist are built twice with the same SOURCE_DATE_EPOCH; both builds
@@ -20,6 +23,7 @@ Release signing is NOT performed: production signing is disabled until the signi
 (docs/roadmap/sentinel-final-release-report.md). The manifest is unsigned and says so.
 
 Usage: python scripts/m10/release_check.py OUT_DIR
+         (--osv-db DIR --osv-manifest SHA256 | --no-dependency-audit)
 """
 
 from __future__ import annotations
@@ -39,6 +43,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "src"))
 
+import dep_audit  # noqa: E402
 import sbom  # noqa: E402
 
 from sentinel import __version__  # noqa: E402
@@ -120,8 +125,22 @@ def build(out: Path) -> dict[str, str]:
     }
 
 
-def main() -> int:
-    out = Path(sys.argv[1]).resolve()
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Sentinel release-candidate check (offline, unsigned)")
+    ap.add_argument("out")
+    ap.add_argument("--osv-db", help="pinned OSV snapshot directory (D-29)")
+    ap.add_argument("--osv-manifest", help="the snapshot manifest's pinned SHA-256")
+    ap.add_argument("--no-dependency-audit", action="store_true", help="skip step 0; reported as not_run")
+    args = ap.parse_args(argv)
+    gave_db = bool(args.osv_db or args.osv_manifest)
+    if (args.no_dependency_audit and gave_db) or (
+        not args.no_dependency_audit and not (args.osv_db and args.osv_manifest)
+    ):
+        print("give --osv-db and --osv-manifest, or --no-dependency-audit", file=sys.stderr)
+        return 2
+    out = Path(args.out).resolve()
     if out.exists() and any(out.iterdir()):
         print(f"{out} is not empty; refusing", file=sys.stderr)
         return 4
@@ -129,6 +148,19 @@ def main() -> int:
         "signed": False,
         "note": "unsigned release candidate: production signing disabled",
     }
+    if args.no_dependency_audit:
+        report["dependency_audit"] = {"status": "not_run", "reason": "--no-dependency-audit"}
+    else:
+        try:
+            dep = dep_audit.audit(ROOT, Path(args.osv_db), args.osv_manifest)
+        except dep_audit.SnapshotError as exc:
+            print(f"dependency audit refused: {exc}", file=sys.stderr)
+            return 5
+        if dep["affected"]:
+            names = ", ".join(f"{a['package']} {a['version']} ({a['id']})" for a in dep["affected"])
+            print(f"known vulnerabilities in locked dependencies: {names}", file=sys.stderr)
+            return 5
+        report["dependency_audit"] = {"status": "clean", "packages": dep["packages"]}
     pyver = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
     a, b = build(out / "a"), build(out / "b")
     if a != b:
